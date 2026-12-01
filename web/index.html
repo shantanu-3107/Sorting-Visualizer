@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C++ Sorting Algorithm Visualizer</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">C++</div>
+        <div>
+          <h1>Sorting Algorithm Visualizer</h1>
+          <p class="subtitle">Watch real C++ sorting traces step-by-step alongside live source execution</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="engine-badge" class="engine-badge">Checking engine...</div>
+        <button id="compare-btn" class="btn btn-secondary" type="button">Compare All</button>
+      </div>
+    </header>
+
+    <nav class="algo-tabs" id="algo-tabs" aria-label="Sorting Algorithms"></nav>
+
+    <section class="controls-bar">
+      <div class="control-group">
+        <label for="preset-select">Input Preset</label>
+        <select id="preset-select">
+          <option value="random">Random</option>
+          <option value="reversed">Reversed (Worst-Case)</option>
+          <option value="nearly">Nearly Sorted</option>
+          <option value="few">Few Unique</option>
+          <option value="custom">Custom Array</option>
+        </select>
+      </div>
+
+      <div class="control-group" id="size-group">
+        <label for="size-slider">Array Size: <span id="size-value">14</span></label>
+        <input id="size-slider" type="range" min="6" max="36" value="14" />
+      </div>
+
+      <div class="control-group custom-input-group hidden" id="custom-input-group">
+        <label for="custom-array-input">Comma-Separated Integers</label>
+        <div class="custom-row">
+          <input id="custom-array-input" type="text" value="38, 27, 43, 3, 9, 82, 10, 54, 19, 67" placeholder="e.g. 38, 27, 43, 3, 9, 82" />
+          <button id="apply-custom-btn" class="btn btn-primary" type="button">Apply</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label for="speed-slider">Speed: <span id="speed-value">1.5x</span></label>
+        <input id="speed-slider" type="range" min="1" max="8" step="0.5" value="1.5" />
+      </div>
+
+      <div class="playback-controls">
+        <button id="shuffle-btn" class="btn btn-ghost" type="button" title="Generate new array">New Array</button>
+        <button id="reset-btn" class="btn btn-ghost" type="button" title="Reset to step 0">Reset</button>
+        <button id="prev-btn" class="btn btn-ghost" type="button" title="Previous step">Prev</button>
+        <button id="play-btn" class="btn btn-primary" type="button">Play</button>
+        <button id="next-btn" class="btn btn-ghost" type="button" title="Next step">Next</button>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <section class="visualizer-panel card">
+        <div class="panel-header">
+          <div>
+            <h2 id="algo-title">Merge Sort</h2>
+            <p id="algo-summary" class="algo-summary"></p>
+          </div>
+          <div class="complexity-pills" id="complexity-pills"></div>
+        </div>
+
+        <div class="legend">
+          <span class="legend-item"><i class="dot dot-default"></i>Unsorted</span>
+          <span class="legend-item"><i class="dot dot-compare"></i>Comparing</span>
+          <span class="legend-item"><i class="dot dot-swap"></i>Swapping / Writing</span>
+          <span class="legend-item"><i class="dot dot-pivot"></i>Pivot / Key</span>
+          <span class="legend-item"><i class="dot dot-range"></i>Active Subarray</span>
+          <span class="legend-item"><i class="dot dot-sorted"></i>Sorted</span>
+        </div>
+
+        <div class="stage-wrapper">
+          <div id="bars-stage" class="bars-stage" aria-live="polite"></div>
+          <div id="range-indicator" class="range-indicator"></div>
+        </div>
+
+        <div class="scrubber-row">
+          <span id="step-counter" class="mono">Step 0 / 0</span>
+          <input id="step-scrubber" type="range" min="0" max="0" value="0" />
+        </div>
+
+        <div class="narration-card">
+          <span id="step-type-badge" class="step-type-badge">ready</span>
+          <span id="step-message" class="step-message">Select an algorithm and press Play or Next to inspect each step.</span>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <span class="metric-label">Comparisons</span>
+            <span id="metric-comparisons" class="metric-value mono">0</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Swaps</span>
+            <span id="metric-swaps" class="metric-value mono">0</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Array Writes</span>
+            <span id="metric-writes" class="metric-value mono">0</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Total Steps</span>
+            <span id="metric-total-steps" class="metric-value mono">0</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="inspector-panel">
+        <div class="card code-card">
+          <div class="card-subheader">
+            <h3>C++ Implementation</h3>
+            <span id="code-filename" class="mono file-chip">cpp/algorithms/merge_sort.hpp</span>
+          </div>
+          <div id="code-viewer" class="code-viewer mono"></div>
+        </div>
+
+        <div class="card trace-card">
+          <div class="card-subheader">
+            <h3>Execution Trace</h3>
+            <span class="hint-text">Click any step to jump</span>
+          </div>
+          <div id="trace-list" class="trace-list"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="compare-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="compare-title">
+    <div class="modal-backdrop" id="compare-backdrop"></div>
+    <div class="modal-content card">
+      <div class="modal-header">
+        <div>
+          <h2 id="compare-title">Compare All C++ Algorithms</h2>
+          <p id="compare-subtitle" class="subtitle">Same input array evaluated across all 7 sorting algorithms</p>
+        </div>
+        <button id="close-compare-btn" class="btn btn-ghost" type="button">Close</button>
+      </div>
+      <div id="compare-array-preview" class="compare-array mono"></div>
+      <div id="compare-body" class="compare-body"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
